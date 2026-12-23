@@ -20,6 +20,8 @@ Disclosure: unaffected.
 - An app's test that compares the labels of those links or of that section needs the new text
   (`ui.gate.REPORTS_LINK`, `ui.gate.ABOUT_LINK`, `ui.admin.MANAGE_USERS`): the icon is now part of the
   label. One that expects a line of the list to start with the entry's icon needs `ui.with_icon` too.
+- The package's own tests also run in an app's venv and on Streamlit 1.52.2: three of them failed
+  there because of how the tests were written, not because of the package.
 
 ## v1.11.0 (2026-11-24)
 

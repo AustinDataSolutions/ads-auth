@@ -195,7 +195,7 @@ def test_send_uses_starttls_and_login_and_a_failure_in_the_background_is_only_lo
 # ---- command line ---------------------------------------------------------------------------------------
 
 def test_cli_set_email_create_with_email_and_list_users(tmp_path):
-    from tests.test_cli import Out, load_settings
+    from test_cli import Out, load_settings
     from ads_auth import cli
     env = {"DATA_DIR": str(tmp_path / "data"), "AUTH_MODE": "required"}
 

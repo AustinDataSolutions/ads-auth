@@ -111,11 +111,19 @@ def test_the_link_sets_a_new_password_once(env, outbox):
     _button(at, "Set new password").click()
     _ok(at)
     assert any("Password changed" in s.value for s in at.success)
+    assert reset_ui.DONE in at.session_state and reset_ui.TOKEN not in at.session_state
     assert UserStore(env).verify_login("maria@aarp.org", NEW)[1] is LoginOutcome.SUCCESS
+    assert UserStore(env).verify_login("maria@aarp.org", PW)[1] is not LoginOutcome.SUCCESS
     assert _events(env)[-1] == ("maria@aarp.org", "password_reset")
-    _button(at, "Sign in").click()
-    _ok(at)
-    assert {t.key for t in at.text_input} == {"login_username", "login_password"}
+    # The confirmation's button, in a new session: AppTest on Streamlit 1.52 still lists the fields of
+    # the form that is gone after the rerun, and raises a KeyError reading them on the next run.
+    done = AppTest.from_file(str(DEMO), default_timeout=30)
+    done.session_state[reset_ui.DONE] = True
+    _ok(done)
+    assert any("Password changed" in s.value for s in done.success)
+    _button(done, "Sign in").click()
+    _ok(done)
+    assert {t.key for t in done.text_input} == {"login_username", "login_password"}
     again = _app(token)                                                # the same link a second time
     assert any("expired or was already used" in w.value for w in again.warning)
     _button(again, "Send a new link").click()

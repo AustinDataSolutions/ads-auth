@@ -165,7 +165,7 @@ def test_a_deactivated_account_offers_reactivate(env):
 
 
 def test_admin_log_table_is_for_admins_only(env):
-    from tests.test_ui_pages import FakeSt, _user          # the small fake Streamlit used for the pages
+    from test_ui_pages import FakeSt, _user                # the small fake Streamlit used for the pages
     boss = UserStore(env).get_by_username("boss")
     admin.reset_password(env, boss, "rita")
 
