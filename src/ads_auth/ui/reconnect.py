@@ -26,7 +26,7 @@ from streamlit.logger import get_logger
 
 # The cache classes MemorySessionStorage keeps held sessions in: cachetools' through Streamlit 1.5x,
 # and Streamlit's own drop-in replacement in later releases (1.66 has it). Both share the methods
-# the releasing cache overrides.
+# the releasing cache overrides, except `_evict_lru`, which Streamlit's has from 1.67 on.
 SESSION_CACHE_TYPES: tuple[type, ...] = (TTLCache,)
 try:
     from streamlit.runtime.caching.ttl_cache import TTLCache as _StreamlitTTLCache
@@ -103,6 +103,13 @@ class _Releasing:
         session_id, info = super().popitem()
         _shut_down(info)
         return session_id, info
+
+    def _evict_lru(self, reason):
+        # A full cache in Streamlit 1.67 makes room through this, which passes over the `popitem`
+        # above. Where a cache has no such method nothing calls it, and `popitem` does the work.
+        info = super()._evict_lru(reason)
+        _shut_down(info)
+        return info
 
 
 _RELEASING_TYPES: dict[type, type] = {}

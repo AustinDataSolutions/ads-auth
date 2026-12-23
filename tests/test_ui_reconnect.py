@@ -96,10 +96,14 @@ class Clock:
 class HeldSession(Session):
     def __init__(self, session_id):
         super().__init__(session_id)
-        self.shut_down = False
+        self.shutdowns = 0
+
+    @property
+    def shut_down(self):
+        return self.shutdowns > 0
 
     def shutdown(self):
-        self.shut_down = True
+        self.shutdowns += 1
 
 
 def held(storage, session_id):
@@ -154,6 +158,15 @@ def test_a_full_store_shuts_down_the_session_it_evicts(storage):
     storage, _clock = storage
     sessions = [held(storage, f"s{i}") for i in range(5)]
     assert sessions[0].shut_down and not any(s.shut_down for s in sessions[1:])
+
+
+def test_each_way_out_of_the_store_shuts_a_session_down_once(storage):
+    storage, clock = storage
+    evicted, popped, *expired = [held(storage, f"s{i}") for i in range(5)]     # the fifth evicts the first
+    assert storage._cache.popitem()[1].session is popped
+    clock.now = 3601
+    last = held(storage, "last")                                               # a save drops the expired ones
+    assert [s.shutdowns for s in (evicted, popped, *expired)] == [1] * 5 and last.shutdowns == 0
 
 
 def test_release_on_expiry_keeps_held_sessions_and_installs_once():
