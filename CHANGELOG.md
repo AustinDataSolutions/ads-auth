@@ -5,6 +5,22 @@ what consuming apps store, log, transmit, or retain; each app must update its ow
 document (`DATA_HANDLING.md` or equivalent) in the same commit that bumps to that release.
 Entries without the marker need no disclosure change.
 
+## v1.12.0 (2026-12-23)
+
+Disclosure: unaffected.
+
+- `ui.ads_apps.ADS_TOOLS` lists **Topic Builder** (`https://topic-builder.onrender.com/`), last, so
+  the "Other tools from ADS" sidebar section links to it. The other names, addresses and their order
+  are unchanged.
+- **Icons instead of emojis** in the sidebar: the first item of each `ADS_TOOLS` entry is a Material
+  icon (`:material/name:`), and so are the icons of the "Usage statistics" and "About this app"
+  links, the one on the sign-in screen included. All are drawn in the same quiet gray
+  (`ui.with_icon`), and so is the icon "Manage users" already had, which now stands after the
+  section's arrow instead of in its place.
+- An app's test that compares the labels of those links or of that section needs the new text
+  (`ui.gate.REPORTS_LINK`, `ui.gate.ABOUT_LINK`, `ui.admin.MANAGE_USERS`): the icon is now part of the
+  label. One that expects a line of the list to start with the entry's icon needs `ui.with_icon` too.
+
 ## v1.11.0 (2026-11-24)
 
 Disclosure: unaffected. Nothing new is stored, logged, or sent; the Usage statistics page reads the

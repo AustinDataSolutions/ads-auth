@@ -6,7 +6,7 @@ from functools import partial
 from ads_auth import db, policy, tokens
 from ads_auth.models import User
 from ads_auth.store import LoginOutcome, UserStore
-from ads_auth.ui import cookie, link
+from ads_auth.ui import cookie, link, with_icon
 from ads_auth.usage import events
 
 SESSION_USER_ID = "auth_user_id"
@@ -18,6 +18,8 @@ COOKIE_ACTION = "auth_cookie_action"    # ("set", token) or ("clear",): what the
 COOKIE_BLOCKED = "auth_cookie_blocked"  # after sign-out or a rejected cookie: the cookie this websocket connected with is stale
 SIGN_OUT_PENDING = "auth_sign_out_pending"  # a sign-out has begun: the gate finishes it before it looks at anything else
 RESTORED = "auth_restored_from_cookie"  # this session was signed in by the cookie, not the sign-in form
+ABOUT_LINK = with_icon(":material/info:", "About this app")
+REPORTS_LINK = with_icon(":material/bar_chart:", "Usage statistics")
 LEAVE_QUESTION = "Do you still wish to proceed?"
 INVALID_LOGIN_MESSAGE = "Sign-in was not accepted. Check your username and password and try again."
 SETUP_MESSAGE = "This app has no accounts yet. The administrator must create the first account before anyone can sign in."
@@ -286,7 +288,7 @@ def require_login(st_module, settings) -> User:
         password = st_module.text_input("Password", type="password", key="login_password", autocomplete="current-password")
         submitted = st_module.form_submit_button("Sign in")
     reset_ui.render_forgot_button(st_module, settings)
-    link(st_module, settings, "about", "About this app", "ℹ️")
+    link(st_module, settings, "about", ABOUT_LINK)
     if submitted:
         found, outcome = store.verify_login(username, password)
         if outcome is LoginOutcome.SUCCESS:
@@ -329,15 +331,15 @@ def render_sidebar(st_module, settings, user: User, show_reports: bool, confirm_
             # and draws the login screen directly without a mid-run rerun.
             st_module.button("Log out", key="logout_button", on_click=logout, args=(st_module, settings))
         if show_reports:
-            _page_link(st_module, settings, "reports", "Usage statistics", "📊", guard)
-        _page_link(st_module, settings, "about", "About this app", "ℹ️", guard)
+            _page_link(st_module, settings, "reports", REPORTS_LINK, guard)
+        _page_link(st_module, settings, "about", ABOUT_LINK, guard)
 
 
-def _page_link(st_module, settings, name: str, label: str, icon: str, guard: bool) -> None:
+def _page_link(st_module, settings, name: str, label: str, guard: bool) -> None:
     if not guard:
-        link(st_module, settings, name, label, icon)
+        link(st_module, settings, name, label)
     elif settings.pages.get(name) is not None:
-        st_module.button(label, icon=icon, key=f"auth_nav_{name}", on_click=_request_page, args=(st_module, name))
+        st_module.button(label, key=f"auth_nav_{name}", on_click=_request_page, args=(st_module, name))
 
 
 def _request_page(st_module, name: str) -> None:

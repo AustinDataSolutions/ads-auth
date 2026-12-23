@@ -55,10 +55,10 @@ def _rows(db_path):
 
 
 def test_only_admins_see_the_section_and_it_starts_collapsed(env):
-    assert "Manage users" not in _expanders(_signed_in_as("mgr"))
-    assert "Manage users" not in _expanders(_signed_in_as("rita"))
+    assert admin_ui.MANAGE_USERS not in _expanders(_signed_in_as("mgr"))
+    assert admin_ui.MANAGE_USERS not in _expanders(_signed_in_as("rita"))
     at = _signed_in_as("boss")
-    section = next(e for e in at.sidebar.expander if e.label == "Manage users")
+    section = next(e for e in at.sidebar.expander if e.label == admin_ui.MANAGE_USERS)
     assert section.proto.expanded is False
 
 

@@ -17,11 +17,14 @@ from ads_auth import admin, policy
 from ads_auth.db import from_iso
 from ads_auth.models import ROLES, User
 from ads_auth.store import StoreError, UserStore
+from ads_auth.ui import with_icon
 from ads_auth.usage.reports import DISPLAY_TZ
 
 ISSUED = "auth_admin_issued"        # (full name, headline, temporary password) until Done is clicked
 FLASH = "auth_admin_flash"          # one confirmation shown as a toast on the next run
 ACTION = "auth_admin_action"
+
+MANAGE_USERS = with_icon(":material/group:", "Manage users")
 
 ROLE_LABEL = {"user": "User", "manager": "Manager", "admin": "Admin"}
 ROLE_HELP = {"user": "Uses the app.", "manager": "Also sees Usage statistics.", "admin": "Also manages users."}
@@ -248,7 +251,7 @@ def render_manage_users(st_module, settings, me: User) -> None:
     message = st_module.session_state.pop(FLASH, None)
     if message:
         st_module.toast(message, icon=":material/check_circle:")
-    with st_module.expander("Manage users", icon=":material/group:", expanded=False):
+    with st_module.expander(MANAGE_USERS, expanded=False):
         if _show_issued(st_module):
             return
         store = UserStore(settings.db_path)

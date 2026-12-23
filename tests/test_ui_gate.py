@@ -6,7 +6,7 @@ from streamlit.testing.v1 import AppTest
 
 from ads_auth import db
 from ads_auth.store import UserStore
-from ads_auth.ui.gate import INVALID_LOGIN_MESSAGE, LEAVE_QUESTION, PENDING_PAGE, SETUP_MESSAGE
+from ads_auth.ui.gate import ABOUT_LINK, INVALID_LOGIN_MESSAGE, LEAVE_QUESTION, PENDING_PAGE, REPORTS_LINK, SETUP_MESSAGE
 
 DEMO = Path(__file__).resolve().parent / "demo_app.py"
 PW = "a-perfectly-adequate-password"
@@ -167,7 +167,7 @@ def _sidebar_nav(at):
 def test_links_navigate_at_once_while_there_is_nothing_to_lose(env):
     UserStore(env).create_user("pat", password=PW, role="manager")
     at = _login(_app(), "pat", PW)
-    assert _sidebar_nav(at) == (["Usage statistics", "About this app"], [])
+    assert _sidebar_nav(at) == ([REPORTS_LINK, ABOUT_LINK], [])
     assert PENDING_PAGE not in at.session_state
     assert not [b for b in at.button if b.key in ("auth_leave_back", "auth_leave_proceed")]
 
@@ -179,7 +179,7 @@ def test_a_typed_search_turns_the_links_into_a_confirmation(env):
     assert not at.exception, at.exception
     assert _sidebar_nav(at) == ([], ["auth_nav_reports", "auth_nav_about"])
     assert [b.label for b in at.sidebar.button if b.key.startswith("auth_nav_")] == \
-        ["Usage statistics", "About this app"]
+        [REPORTS_LINK, ABOUT_LINK]
 
     # Clicking a link now asks instead of leaving.
     at.button(key="auth_nav_about").click().run()
